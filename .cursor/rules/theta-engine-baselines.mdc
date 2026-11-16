@@ -70,4 +70,4 @@ Step-1 open axes (`V20_STEP1_DISCOVERY_GRID`, 10800 cells): `wing_pct` × `min_w
 
 `theta_engine_v21` forks the **soft** side of v20 / run **817** (no forced re-entry). Always-hedged lock: wing `0.07`, minW `1000`, maxW `0`, δ `0.25` front, stops SL off + prox `2@8` + equity `8%`.
 
-Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **90** cells): `vrp_min` × `rv_window` `{7,15,30}` × `entry_hour_nyc` `{8…12}`. VRP = DVOL − Parkinson RV(N); clock is America/New_York via `entry_at_or_after_nyc`. Aggressive / force path stays on v20.
+Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_window` `{7,15,30,45,60}` × `entry_hour_nyc` `{8…12}`. VRP = DVOL − Parkinson RV(N); clock is America/New_York via `entry_at_or_after_nyc`. Aggressive / force path stays on v20. Run 821: RV30 dominates short windows.

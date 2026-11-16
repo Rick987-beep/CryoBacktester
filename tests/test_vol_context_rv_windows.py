@@ -16,7 +16,7 @@ from backtester.indicators.vol_context import (
 )
 
 
-def _ohlc(n: int = 80, start: str = "2025-08-01") -> pd.DataFrame:
+def _ohlc(n: int = 120, start: str = "2025-08-01") -> pd.DataFrame:
     idx = pd.date_range(start, periods=n, freq="D", tz="UTC")
     # Mild high/low range so Parkinson RV is defined and finite.
     close = pd.Series(np.linspace(100_000.0, 110_000.0, n), index=idx)
@@ -65,5 +65,8 @@ class TestBuildPanel:
         ctx = lookup_vol_context(
             panel, datetime(2025, 10, 15, 16, 0, tzinfo=timezone.utc)
         )
-        assert "vrp_7" in ctx and "vrp_15" in ctx and "vrp_30" in ctx
+        for w in RV_WINDOWS:
+            assert "vrp_%d" % w in ctx
+            assert "rv%d" % w in ctx
         assert "vrp" in ctx and "rv30" in ctx
+        assert 45 in RV_WINDOWS and 60 in RV_WINDOWS

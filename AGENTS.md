@@ -422,9 +422,10 @@ min/max listed width, unpacked credit/prox/equity stops, and
 (10800 cells). Marketing Starnberg stays on v18.
 
 **`theta_engine_v21` soft RichDay discovery (open):** soft side of v20 /
-run 817 — **no force**. Axes: `vrp_min` × `rv_window` (7/15/30) ×
-`entry_hour_nyc` (8–12). Artefact: `V21_STEP1_DISCOVERY_GRID` (90 cells).
+run 817 — **no force**. Axes: `vrp_min` × `rv_window` (7/15/30/45/60) ×
+`entry_hour_nyc` (8–12). Artefact: `V21_STEP1_DISCOVERY_GRID` (150 cells).
 Locked wing/stops from soft fav pack. Aggressive force path deferred.
+Run 821: `rv_window` dominates — **30** wins; 7/15 lose.
 
 **`ccrelaunch_v1_backspread` Step-1 (run 804, 2026-10-14; paused 2026-10-15):**
 Coincall long-convexity backspread; packed grid 2880 cells. **Paused /

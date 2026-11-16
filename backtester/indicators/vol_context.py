@@ -3,8 +3,8 @@
 Loads synced Deribit BTC_DVOL from the data plane and builds a daily panel::
 
     dvol,
-    rv7 / rv15 / rv30,
-    vrp_7 / vrp_15 / vrp_30,
+    rv7 / rv15 / rv30 / rv45 / rv60,
+    vrp_7 / vrp_15 / vrp_30 / vrp_45 / vrp_60,
     vrp (= vrp_30), rv30 (alias),
     dvol_rank_60
 
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 _PARKINSON_DENOM = 4.0 * np.log(2.0)
 
 # Default RV windows emitted on every vol_context panel (grid axes pick one).
-RV_WINDOWS: Tuple[int, ...] = (7, 15, 30)
+RV_WINDOWS: Tuple[int, ...] = (7, 15, 30, 45, 60)
 
 
 def load_dvol_series(root: Optional[Path] = None) -> pd.Series:
