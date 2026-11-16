@@ -421,11 +421,19 @@ min/max listed width, unpacked credit/prox/equity stops, and
 `force_after_days` (0 = no force). Artefact: `V20_STEP1_DISCOVERY_GRID`
 (10800 cells). Marketing Starnberg stays on v18.
 
-**`theta_engine_v21` soft RichDay discovery (open):** soft side of v20 /
-run 817 — **no force**. Axes: `vrp_min` × `rv_window` (7/15/30/45/60) ×
-`entry_hour_nyc` (8–12). Artefact: `V21_STEP1_DISCOVERY_GRID` (150 cells).
-Locked wing/stops from soft fav pack. Aggressive force path deferred.
-Run 821: `rv_window` dominates — **30** wins; 7/15 lose.
+**`theta_engine_v21` soft RichDay discovery (closed — no VRP timing edge):**
+soft side of v20 / run 817 — no force. Axes were `vrp_min` × `rv_window`
+(7/15/30/45/60) × `entry_hour_nyc`. Artefact: `V21_STEP1_DISCOVERY_GRID`.
+Run 821 (short window): RV30 dominates short windows. **Run 823** (v20,
+`2025-04-11`→`2026-11-15`): daily VRP≥4 does **not** beat forced/poor days
+on per-trade expectancy (rich≈forced avg PnL; force=2 ≫ force=0 on PnL and
+Sharpe). VRP gate ≈ occupancy throttle. Prefer force≈2 or daily clock;
+do not reopen DVOL−RV_N RichDay as alpha without a new predictor.
+
+**`theta_engine_v20` long-window revisit (run 823):** 648 cells, 100%
+profitable, half-split Spearman ~0.85. Drivers: **delta** then
+**force_after_days** (2 best, 5 worst, 0=rich-only middle). Stops/wings
+≈ noise / duplicate outcomes. Live-shaped packs stay force=2 × δ0.25.
 
 **`ccrelaunch_v1_backspread` Step-1 (run 804, 2026-10-14; paused 2026-10-15):**
 Coincall long-convexity backspread; packed grid 2880 cells. **Paused /
