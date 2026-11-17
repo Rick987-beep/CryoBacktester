@@ -432,8 +432,9 @@ do not reopen DVOL−RV_N RichDay as alpha without a new predictor.
 
 **`theta_engine_v22` option-IV + trend entry (open):** winged soft lock;
 axes `iv_rich_min` (snap `mark_iv(short)−dvol`, 0=off) × `trend_filter`
-(adverse regime skip) × `cadence` `{daily,force2}` × `entry_hour` UTC.
-64-cell `V22_STEP1_DISCOVERY_GRID`. Not a daily-VRP reopen.
+(adverse regime skip) × `cadence` `{daily,force2}` × `entry_hour_nyc`
+(8–12, DST-aware like v21). 80-cell `V22_STEP1_DISCOVERY_GRID`. Not a
+daily-VRP reopen.
 
 **`theta_engine_v20` long-window revisit (run 823):** 648 cells, 100%
 profitable, half-split Spearman ~0.85. Drivers: **delta** then

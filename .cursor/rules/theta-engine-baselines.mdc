@@ -76,6 +76,6 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 
 # Theta Engine v22 — option-IV rich + adverse-trend entry
 
-`theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen: gate uses snap-time `mark_iv(selected 25Δ short) − dvol`. Second axis: adverse `trend_regime` skip (no puts in downtrend, no calls in uptrend; flat OK). Cadence baselines: `daily` and `force2` (A1: days since last successful open ≥ 2). Clock is a grid axis (`entry_hour` UTC).
+`theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen: gate uses snap-time `mark_iv(selected 25Δ short) − dvol`. Second axis: adverse `trend_regime` skip (no puts in downtrend, no calls in uptrend; flat OK). Cadence baselines: `daily` and `force2` (A1: days since last successful open ≥ 2). Clock is NYC wall time (`entry_hour_nyc`, DST-aware like v21).
 
-Step-1 (`V22_STEP1_DISCOVERY_GRID`, **64** cells): `iv_rich_min` `{0,2,4,6}` × `trend_filter` `{0,1}` × `cadence` `{daily,force2}` × `entry_hour` `{14,15,16,17}`. Missing IV/DVOL/regime → skip + warning (should not happen). DATE_RANGE `2025-04-11` → `2026-11-15`.
+Step-1 (`V22_STEP1_DISCOVERY_GRID`, **80** cells): `iv_rich_min` `{0,2,4,6}` × `trend_filter` `{0,1}` × `cadence` `{daily,force2}` × `entry_hour_nyc` `{8…12}`. Missing IV/DVOL/regime → skip + warning (should not happen). DATE_RANGE `2025-04-11` → `2026-11-15`.
