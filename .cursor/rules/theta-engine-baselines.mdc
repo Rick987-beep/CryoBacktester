@@ -79,3 +79,5 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 `theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen: gate uses snap-time `mark_iv(selected 25Δ short) − dvol`. Second axis: adverse `trend_regime` skip (no puts in downtrend, no calls in uptrend; flat OK). Cadence baselines: `daily` and `force2` (A1: days since last successful open ≥ 2). Clock is NYC wall time (`entry_hour_nyc`, DST-aware like v21).
 
 Step-1 (`V22_STEP1_DISCOVERY_GRID`, **80** cells): `iv_rich_min` `{0,2,4,6}` × `trend_filter` `{0,1}` × `cadence` `{daily,force2}` × `entry_hour_nyc` `{8…12}`. Missing IV/DVOL/regime → skip + warning (should not happen). DATE_RANGE `2025-04-11` → `2026-11-15`.
+
+**Clock fix (post run 826):** once-per-day / weekday / force2 gap must key off the **NYC calendar date** (not UTC). UTC midnight is still the prior NYC evening; pairing `entry_at_or_after_nyc` with UTC once-per-day caused ghost re-opens (~00:00 UTC) and made `force2` hour-invariant. Helpers: `entry_once_per_nyc_calendar_day`, `entry_allowed_weekday_nyc`. Re-run discovery after this fix; discard run **826** as contaminated.
