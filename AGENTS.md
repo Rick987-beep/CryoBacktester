@@ -430,10 +430,12 @@ on per-trade expectancy (rich≈forced avg PnL; force=2 ≫ force=0 on PnL and
 Sharpe). VRP gate ≈ occupancy throttle. Prefer force≈2 or daily clock;
 do not reopen DVOL−RV_N RichDay as alpha without a new predictor.
 
-**`theta_engine_v22` option-IV + trend entry (open):** winged soft lock;
-axes `iv_rich_min` (snap `mark_iv(short)−dvol`, 0=off) × `trend_filter`
-(adverse regime skip) × `cadence` `{daily,force2}` × `entry_hour_nyc`
-(8–12, DST-aware like v21). 80-cell `V22_STEP1_DISCOVERY_GRID`. Not a
+**`theta_engine_v22` schedule vs signal (open):** winged soft lock; mutually
+exclusive `entry_mode` via packed `entry_pack` — **schedule**
+(`daily`|`force2` at `entry_hour_nyc`, no vol/trend) vs **signal**
+(option `mark_iv−dvol` ≥ iv + optional adverse-trend skip; same NYC hour;
+no force2 gap). 40-cell `V22_STEP1_DISCOVERY_GRID`. Runs 826/828/829 =
+pre-split AND-gate artefacts — discard for this question. Not a
 daily-VRP reopen.
 
 **`theta_engine_v20` long-window revisit (run 823):** 648 cells, 100%
