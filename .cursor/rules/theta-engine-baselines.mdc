@@ -79,3 +79,7 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 `theta_engine_v22` forks the winged soft lock. Two machines; `entry_hour_nyc` separate: **schedule** (`daily`|`force2`) vs **signal** (`iv_rich_min` × `trend_filter`; no force2 gap). Artefact grid: `V22_STEP1_DISCOVERY_GRID` (160 cells).
 
 **Closed 2026-11-18 (run 831 / `theta_engine_v22_20261118_134708`):** option-IV richness and adverse-trend do **not** beat timed schedule. Hour dominates (11 best); trend ≈ inert; vol gate weak / loses to ungated `force2`. Working control: schedule **force2 @ 11 NYC** (`30edb7d3b5a1`, S~2.11). Do not reopen without a new signal. Audit: `workspace/analysis/run_audit/theta_engine_v22_20261118_134708/`. Pre-split artefacts: 826 (UTC bug), 828, 829. Goalpost Sharpe~3 (`016e…`) needs RichForce OR / gap1 — not this idea.
+
+# Theta Engine v23 — schedule + stops foundation (open)
+
+`theta_engine_v23` forks **`v18`** (not v20/v22). Decluttered NYC schedule: `wd_mon`…`wd_sun` allow flags × `entry_hour_nyc` × unpacked SL/prox/equity. Always-hedged wing lock (0.07 / minW 1000). No RichForce / VRP / signal / cadence / weekend_cover / max_concurrent / hold / TP. Artefact grid: `V23_STEP1_DISCOVERY_GRID` (20736 cells). Goalpost to beat: `016e0c14c50c` (v20 run 823). Skip-day filters = Step 2.

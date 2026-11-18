@@ -439,6 +439,13 @@ inert; option-IV gate does not beat ungated schedule `force2@11`
 question. Do not reopen without a new signal; Sharpe~3 goalpost `016e…`
 is RichForce OR (gap1), not this idea.
 
+**`theta_engine_v23` schedule + stops foundation (open):** fork of **v18**
+(not v20/v22). NYC `wd_mon`…`wd_sun` allow flags × `entry_hour_nyc` ×
+unpacked SL/prox/equity; always-hedged wing lock. No RichForce / VRP /
+signal / cadence / weekend_cover / max_concurrent / hold / TP. Artefact:
+`V23_STEP1_DISCOVERY_GRID` (20736 cells). Goalpost `016e0c14c50c`
+(v20/823). Skip-day filters = Step 2.
+
 **`theta_engine_v20` long-window revisit (run 823):** 648 cells, 100%
 profitable, half-split Spearman ~0.85. Drivers: **delta** then
 **force_after_days** (2 best, 5 worst, 0=rich-only middle). Stops/wings
