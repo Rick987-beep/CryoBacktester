@@ -76,13 +76,13 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 
 # Theta Engine v22 — schedule vs signal (option-IV + trend)
 
-`theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen. Two **mutually exclusive** entry machines share the NYC observation hour (`entry_hour_nyc`, DST-aware):
+`theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen. Two **mutually exclusive** entry machines; `entry_hour_nyc` is a **separate** shared axis (DST-aware):
 
-- **schedule** — timed Mon–Fri at hour; cadence `daily` or `force2` (≥2 NYC days since last open). No vol/trend gates.
-- **signal** — open only when snap `mark_iv(short) − dvol ≥ iv_rich_min` (and trend-safe if on). No force2 gap. Adverse `trend_regime` skip when `trend_filter=1` (no puts in downtrend / no calls in uptrend; flat OK).
+- **schedule** — timed Mon–Fri at hour; `cadence` `daily`|`force2`. Vol/trend knobs ignored.
+- **signal** — same observation hour; independent knobs `iv_rich_min` `{0,2,4,6}` (0=off) and `trend_filter` `{0,1}` (adverse-regime skip). `cadence` ignored (no force2 gap).
 
-Step-1 (`V22_STEP1_DISCOVERY_GRID`, packed `entry_pack`, **40** cells): 10 schedule (`daily|force2` × hours 8–12) + 30 signal (`iv` `{2,4,6}` × `trend` `{0,1}` × hours). Missing IV/DVOL/regime → skip + warning. DATE_RANGE `2025-04-11` → `2026-11-15`.
+Step-1 (`V22_STEP1_DISCOVERY_GRID`, **160** cells): `entry_mode` × `entry_hour_nyc` `{8…12}` × `cadence` × `iv_rich_min` × `trend_filter`. Missing IV/DVOL/regime when a gate is on → skip + warning. DATE_RANGE `2025-04-11` → `2026-11-15`.
 
-**Clock fix (post run 826):** once-per-day / weekday / force2 gap key off **NYC calendar date** (not UTC). Helpers: `entry_once_per_nyc_calendar_day`, `entry_allowed_weekday_nyc`.
+**Clock fix (post run 826):** once-per-day / weekday / force2 gap key off **NYC calendar date** (not UTC).
 
-**Design fix (post runs 826/828/829):** those grids AND-gated vol/trend on top of a schedule — discard for the schedule-vs-signal question. Re-run after the split.
+**Design fix (post runs 826/828/829):** those grids AND-gated vol/trend on a schedule — discard for schedule-vs-signal. Re-run after the split.
