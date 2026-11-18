@@ -74,15 +74,8 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 
 **Closed 2026-11-16 (run 823 long-window v20 autopsy):** daily VRP≥4 is **not** a per-trade edge vs forced/poor days on the 1DTE winged book — it mainly cuts occupancy. force≈2 (or daily clock) preferred over RichDay VRP play. Keep v21 as artefact; do not reopen DVOL−RV_N soft timing without a new hypothesis. Audit: `workspace/analysis/run_audit/theta_engine_v20_20261116_133312/`.
 
-# Theta Engine v22 — schedule vs signal (option-IV + trend)
+# Theta Engine v22 — schedule vs signal (closed)
 
-`theta_engine_v22` forks the winged soft lock (v21 structure / exits / wings). **Not** a VRP reopen. Two **mutually exclusive** entry machines; `entry_hour_nyc` is a **separate** shared axis (DST-aware):
+`theta_engine_v22` forks the winged soft lock. Two machines; `entry_hour_nyc` separate: **schedule** (`daily`|`force2`) vs **signal** (`iv_rich_min` × `trend_filter`; no force2 gap). Artefact grid: `V22_STEP1_DISCOVERY_GRID` (160 cells).
 
-- **schedule** — timed Mon–Fri at hour; `cadence` `daily`|`force2`. Vol/trend knobs ignored.
-- **signal** — same observation hour; independent knobs `iv_rich_min` `{0,2,4,6}` (0=off) and `trend_filter` `{0,1}` (adverse-regime skip). `cadence` ignored (no force2 gap).
-
-Step-1 (`V22_STEP1_DISCOVERY_GRID`, **160** cells): `entry_mode` × `entry_hour_nyc` `{8…12}` × `cadence` × `iv_rich_min` × `trend_filter`. Missing IV/DVOL/regime when a gate is on → skip + warning. DATE_RANGE `2025-04-11` → `2026-11-15`.
-
-**Clock fix (post run 826):** once-per-day / weekday / force2 gap key off **NYC calendar date** (not UTC).
-
-**Design fix (post runs 826/828/829):** those grids AND-gated vol/trend on a schedule — discard for schedule-vs-signal. Re-run after the split.
+**Closed 2026-11-18 (run 831 / `theta_engine_v22_20261118_134708`):** option-IV richness and adverse-trend do **not** beat timed schedule. Hour dominates (11 best); trend ≈ inert; vol gate weak / loses to ungated `force2`. Working control: schedule **force2 @ 11 NYC** (`30edb7d3b5a1`, S~2.11). Do not reopen without a new signal. Audit: `workspace/analysis/run_audit/theta_engine_v22_20261118_134708/`. Pre-split artefacts: 826 (UTC bug), 828, 829. Goalpost Sharpe~3 (`016e…`) needs RichForce OR / gap1 — not this idea.
