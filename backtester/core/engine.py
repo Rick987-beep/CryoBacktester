@@ -496,6 +496,27 @@ def _effective_inner_workers(n_combos, requested, replay, strategy_cls):
     return n_workers
 
 
+def _apply_strategy_log_level():
+    # type: () -> None
+    """Quiet per-trade strategy chatter in grid runs (trade detail → trade log).
+
+    Default ``WARNING`` so OPEN/CLOSE/WING_* INFO does not fill ``job.log``.
+    Override with ``CRYOBT_STRATEGY_LOG_LEVEL=INFO`` (or DEBUG) when debugging.
+    """
+    raw = os.environ.get("CRYOBT_STRATEGY_LOG_LEVEL", "WARNING").strip().upper()
+    if not raw:
+        raw = "WARNING"
+    level = getattr(logging, raw, None)
+    if not isinstance(level, int):
+        _log.warning(
+            "unknown CRYOBT_STRATEGY_LOG_LEVEL=%r — keeping strategy loggers unchanged",
+            raw,
+        )
+        return
+    logging.getLogger("workspace.strategies").setLevel(level)
+    logging.getLogger("backtester.strategies").setLevel(level)
+
+
 def _ensure_child_logging():
     # type: () -> None
     root = logging.getLogger()
@@ -504,6 +525,7 @@ def _ensure_child_logging():
             level=logging.INFO,
             format="%(asctime)s %(levelname)s %(name)s — %(message)s",
         )
+    _apply_strategy_log_level()
 
 
 _SHARD_PROGRESS_QUEUE = None  # set in spawn children via Pool initializer
@@ -938,6 +960,7 @@ def run_grid_full(
         - final_nav_df: one row per combo with final_nav, realized_pnl, open_pnl.
         - df_fills: one row per leg per event (open/close) across all combos.
     """
+    _apply_strategy_log_level()
     combos = _grid_combos(param_grid)
     n_combos = len(combos)
     n_workers = _effective_inner_workers(n_combos, workers, replay, strategy_cls)
