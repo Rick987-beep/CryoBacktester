@@ -3,7 +3,7 @@ name: marketing
 description: >-
   Build and ship investor strategy reports and due-diligence packs from locked
   backtest combos. Use when generating monthly marketing artefacts, refreshing
-  ship HTML/CSVs, adding a promoted product, or zipping allocator-facing files
+  ship PDFs/CSVs, adding a promoted product, or zipping allocator-facing files
   under workspace/marketing/ship/.
 ---
 
@@ -11,7 +11,7 @@ description: >-
 
 ## When to use
 
-- Monthly (or ad-hoc) refresh of **investor-facing** strategy reports and diligence CSVs/HTML
+- Monthly (or ad-hoc) refresh of **investor-facing** strategy PDFs and diligence CSVs
 - Adding a **new promoted product** after research funnel closes
 - Locating the **canonical ship path** for a product (never guess from old `analysis/` trees)
 
@@ -32,10 +32,10 @@ workspace/marketing/
 
 | Artefact | Pattern |
 |----------|---------|
-| Strategy report | `{product_id}_strategyreport_{MMYYYY}.html` |
+| Strategy report | `{product_id}_strategyreport_{MMYYYY}.pdf` |
 | NAV daily | `{product_id}_nav_daily_{MMYYYY}.csv` |
 | NAV extended | `{product_id}_nav_daily_extended_{MMYYYY}.csv` |
-| Trades | `{product_id}_trades_{MMYYYY}.csv` / `.json` / `.html` |
+| Trades | `{product_id}_trades_{MMYYYY}.csv` / `.json` / `.pdf` |
 | Social square | `{product_id}_social_{MMYYYY}.png` (1080×1080 LinkedIn / X) |
 
 `MMYYYY` = report vintage (usually backtest window **end month**), e.g. `082026`.  
@@ -48,7 +48,7 @@ Read [`workspace/marketing/catalog.json`](../../workspace/marketing/catalog.json
 | Product id | Display name | Status |
 |------------|--------------|--------|
 | `starnberg` | Starnberg | promoted |
-| `monopteros` | Monopteros | promoted |
+| `monopteros` | Monopteros | **withdrawn** (Oct-2026 dump / left-tail risk — run `819` / `7e21b64f1d94`) |
 | `lenbach` | Lenbach | **withdrawn** (Aug-2026 blow-up; overhaul pending — run `759` / `fc678e1a6b1e`) |
 
 ## Monthly refresh workflow
@@ -68,7 +68,7 @@ Read [`workspace/marketing/catalog.json`](../../workspace/marketing/catalog.json
    python workspace/marketing/_build/{id}/render.py      # starnberg
    python workspace/marketing/_build/{id}/build_report.py  # monopteros
    ```
-   Ship HTML must embed the pack CSS bridge (`--ca-color-navy-900`). Use the
+   Ship PDFs use pack CSS plus static matplotlib charts (no Chart.js). Use the
    **strategy-report** + **brand** skills; never invent hex outside the pack.
 4. **Export diligence + social square** (pandas + headless Chrome for PNG):
    ```bash
@@ -76,7 +76,7 @@ Read [`workspace/marketing/catalog.json`](../../workspace/marketing/catalog.json
    python workspace/marketing/export_diligence.py monopteros # one product
    # social-only: python workspace/marketing/tools/social_square.py
    ```
-5. **New vintage?** Move prior `ship/{id}/*_{OLDMMYYYY}.*` → `archive/{id}/{YYYY-MM-DD}_{reason}/`. Update `catalog.json` (`report_period`, diligence paths, `report_html`).
+5. **New vintage?** Move prior `ship/{id}/*_{OLDMMYYYY}.*` → `archive/{id}/{YYYY-MM-DD}_{reason}/`. Update `catalog.json` (`report_period`, diligence paths, `report_pdf`).
 6. **Verify** — `python -m pytest workspace/tests/test_marketing.py -v`
 
 ## Adding a new promoted product
@@ -87,9 +87,9 @@ Read [`workspace/marketing/catalog.json`](../../workspace/marketing/catalog.json
    - `_internal/` for params/combo_stats (optional; do not distribute)
    - `build_report.py` or `render.py` with `StrategyReportCopy` + `build_investor_report()`
 3. Set `REPORT_PERIOD` and product copy in the build script; wire `ship_report_path(_MARKETING, product_id, period)`.
-4. Add entry to `catalog.json` (`products[]` with `report_html`, `diligence`, `rebuild` commands).
+4. Add entry to `catalog.json` (`products[]` with `report_pdf`, `diligence`, `rebuild` commands).
 5. Run build + `export_diligence.py {product_id}` (writes diligence + social PNG).
-6. Confirm `ship/{product_id}/` has 7 files and passes investor tests.
+6. Confirm `ship/{product_id}/` has the PDF pack and passes investor tests.
 
 ## Brand (Cryo/Aureas)
 
@@ -117,7 +117,7 @@ Requires Google Chrome / Chromium for PNG.
 ## Investor copy rules
 
 - Build scripts set `performance_lead_html` and `notes_html` via `tools/investor_notes.py` — **no post-hoc sanitization**.
-- Ship HTML/JSON must not contain: run ids, combo hashes, strategy module names, "engine lock", "replayed", "chain replay".
+- Ship PDF/JSON must not contain: run ids, combo hashes, strategy module names, "engine lock", "replayed", "chain replay".
 - Internal metadata stays in `catalog.json` and `_build/_internal/` only.
 
 ## Do not use
