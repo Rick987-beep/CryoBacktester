@@ -18,12 +18,13 @@ Defines the contract between strategies and the backtest engine:
       position_unrealized_pnl, equity_drawdown_stop, exit_expiry_window
   • price_legs(state, pos, mode) — prices all legs of an open position.
     mode controls which price to use:
-      "mark"        — exchange model price (stable; use for SL checks)
-      "executable"  — bid for buy legs, ask for sell legs (use for TP checks)
+      "mark"        — exchange model price (stable; SL + engine NAV / max DD)
+      "executable"  — bid for buy legs, ask for sell legs (use for TP / fills)
       "bid"         — always bid regardless of leg side
       "ask"         — always ask regardless of leg side
-    Writes the result to pos._last_reprice_usd so the engine's NAV tracker
-    can reuse it without a second call (avoids double reprice per tick).
+    Writes pos._last_reprice_usd / _last_reprice_legs for callers that want
+    per-leg values.  The engine NAV path always calls mode="mark" itself and
+    does not reuse a prior executable cache from exit checks.
   • _reprice_legs() — backward-compat alias for price_legs(mode="executable").
   • close_trade() — builds a Trade from an OpenPosition being closed.
 
@@ -74,8 +75,8 @@ class OpenPosition:
     entry_price_usd: float      # Total premium paid/received (sum of legs)
     fees_open: float            # Entry fees (USD)
     metadata: Dict[str, Any] = field(default_factory=dict)
-    # Reprice cache: set by _reprice_legs on each call; read by the engine's
-    # _open_unrealized_pnl to avoid a second reprice of the same tick.
+    # Reprice cache: set by price_legs / _reprice_legs.  Engine NAV always
+    # reprices mark itself; strategies may still read per-leg values here.
     _last_reprice_usd: Optional[float] = field(default=None, repr=False)
     # Per-leg reprice cache (parallel to self.legs list): USD value per leg.
     # Set alongside _last_reprice_usd; used by engine for leg-aware PnL.
@@ -580,8 +581,8 @@ def price_legs(state, pos, mode="executable"):
     """Price all legs of pos at current market. Returns total USD value.
 
     mode — which price to use per leg:
-      "mark"        — quote.mark_usd (exchange model; stable; typical SL path)
-      "executable"  — ask for sell legs, bid for buy legs (NAV + typical TP)
+      "mark"        — quote.mark (exchange model; stable; SL + engine NAV/max DD)
+      "executable"  — ask for sell legs, bid for buy legs (TP / flatten realism)
       "bid"         — always bid regardless of leg side
       "ask"         — always ask regardless of leg side
 
@@ -603,7 +604,7 @@ def price_legs(state, pos, mode="executable"):
     docs/repricing_illiquid_book.md.
 
     Writes total and per-leg values to pos._last_reprice_usd / pos._last_reprice_legs
-    so the engine's NAV tracker can reuse them without a second call.
+    for callers that need them.  Engine NAV always calls mode="mark" separately.
     """
     total = 0.0
     direction = pos.metadata.get("direction", "buy")
@@ -687,8 +688,8 @@ def _reprice_legs(state, pos):
     # type: (Any, OpenPosition) -> Optional[float]
     """Backward-compat alias for price_legs(mode="executable").
 
-    The engine imports and calls this function directly for NAV tracking.
-    New code should call price_legs() with an explicit mode.
+    Used by close helpers and executable exit paths.  Engine NAV / max DD
+    calls ``price_legs(..., mode="mark")`` directly — do not route NAV here.
     """
     return price_legs(state, pos, mode="executable")
 

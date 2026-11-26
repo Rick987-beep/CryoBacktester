@@ -4,6 +4,29 @@ All notable changes to CryoBacktester are documented here.
 
 ---
 
+## Checkpoint — 2026-11-26: mark-NAV for reported Max DD
+
+Open-position MTM that feeds `nav_high` / `nav_low` / `nav_close` (and thus
+combo **`max_dd_pct`**, Sharpe path, factsheet peak intraday DD) now always
+uses `price_legs(..., mode="mark")`.
+
+**Why:** executable bid/ask MTM is right for TP / flatten realism but overstates
+drawdown on thin Deribit books (missing asks, junk micro-bids). Mark is the
+fairer headline risk number. Strategy exit `price_mode` is unchanged (mark SL,
+executable TP, etc.).
+
+**Engine:** `_open_unrealized_pnl` no longer reuses `pos._last_reprice_*` (that
+cache could hold executable values from a same-tick TP check). Docs:
+`docs/repricing_illiquid_book.md`, `docs/strategy_howto.md`.
+
+```bash
+python -m pytest tests/test_engine_nav_mark_dd.py tests/test_price_legs_book_sanity.py -q
+```
+
+Old run bundles on disk are unchanged; re-runs can show different Max DD.
+
+---
+
 ## Checkpoint — 2026-10-30: absurd book-bid fallback in price_legs
 
 Executable / bid repricing no longer trusts a **non-zero micro-bid** far below

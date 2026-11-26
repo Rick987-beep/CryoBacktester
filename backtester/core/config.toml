@@ -128,7 +128,7 @@ min_trades          = 10
 # max_dd_pct and ulcer are INVERTED (1 − rank) so lower values = better score.
 w_sharpe        = 0.15   # risk-adjusted return (higher = better)
 w_pnl           = 0.20   # total PnL (higher = better)
-w_max_dd        = 0.15   # max drawdown % intraday (lower = better — inverted)
+w_max_dd        = 0.15   # max drawdown % intraday mark-NAV (lower = better — inverted)
 w_profit_factor = 0.08   # gross win / gross loss (higher = better)
 w_r_squared     = 0.15   # R² of equity curve vs linear trend (higher = better)
 w_omega         = 0.07   # Omega ratio of daily returns (higher = better)

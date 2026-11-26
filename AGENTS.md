@@ -334,8 +334,8 @@ metadata = {
 Do NOT multiply by 100. Do NOT divide by 100 when storing in leg dict.
 
 ### price_legs modes
-- `"mark"` — exchange model price; stable; use for SL
-- `"executable"` — ask for sell legs, bid for buy legs; use for TP
+- `"mark"` — exchange model price; stable; use for SL. Engine NAV / reported `max_dd_pct` always marks open books with mark (independent of strategy exit mode).
+- `"executable"` — ask for sell legs, bid for buy legs; use for TP / flatten realism (not headline Max DD)
 - `"bid"` / `"ask"` — always that side regardless of leg direction
 
 ### Register in catalog (not run.py)

@@ -62,7 +62,7 @@ The engine drives the replay loop and handles all accounting:
 | Engine responsibility | How |
 |---|---|
 | Iterate 5-min snapshots | `MarketReplay` → `on_market_state(state)` each tick |
-| Mark open positions to market | Calls `_reprice_legs()` on every open `OpenPosition` each tick |
+| Mark open positions to market | Calls `price_legs(..., mode="mark")` on every open `OpenPosition` each tick (NAV / max DD) |
 | Track per-combo NAV and realized PnL | Accumulates from closed `Trade` objects |
 | Emit per-leg fills to `df_fills` | Reads `trade.metadata['legs']` from open/close Trades |
 | Link open fills to close fills | Via `pos.metadata['pos_id']` |
@@ -494,10 +494,13 @@ current_exec_usd = price_legs(state, pos, mode="executable")
 
 Returns `None` only when a quote row is entirely absent from the snapshot (genuine
 data gap). Never returns `None` for zero-mark options — those are priced at `$0`.
-Also writes the result to `pos._last_reprice_usd` (engine NAV cache).
+Also writes `pos._last_reprice_usd` / `_last_reprice_legs` for per-leg callers.
+
+Engine NAV / reported `max_dd_pct` always uses `price_legs(..., mode="mark")`
+(fair value). Strategy exits keep their own `price_mode` (mark SL, executable TP).
 
 `_reprice_legs(state, pos)` is a backward-compat alias for
-`price_legs(state, pos, mode="executable")`. The engine still imports it.
+`price_legs(state, pos, mode="executable")` (closes / TP — not NAV).
 
 ### `stop_loss_pct` semantics
 

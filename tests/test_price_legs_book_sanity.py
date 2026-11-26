@@ -1,7 +1,8 @@
-"""Absurd / illiquid book quotes in price_legs (NAV executable path).
+"""Absurd / illiquid book quotes in price_legs (executable / TP path).
 
 Regression for the Aug 2026 winged vertical case: wing bid=0.01 vs mark=0.125
-must not be trusted while the short uses mark×(1+slip). See
+must not be trusted while the short uses mark×(1+slip). Engine NAV / max DD
+uses mark separately (see tests/test_engine_nav_mark_dd.py). Full notes:
 docs/repricing_illiquid_book.md.
 """
 from __future__ import annotations

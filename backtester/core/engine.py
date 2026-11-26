@@ -27,11 +27,11 @@ Two public entry points:
   to the pre-parallel kernel — no Pool is created.
 
 NAV tracking detail:
-  Every tick, _open_unrealized_pnl() marks all open positions to market.
-  It reads pos._last_reprice_usd (cached by _reprice_legs in strategy_base)
-  to avoid calling _reprice_legs twice per position per tick — once during
-  the strategy’s SL/TP exit check, and once here for NAV accounting.
-  Falls back to a fresh _reprice_legs call if the cache is absent.
+  Every tick, _open_unrealized_pnl() marks all open positions with
+  price_legs(..., mode="mark") for NAV / max-DD accounting.  This is
+  independent of strategy exit price_mode (SL often mark, TP often
+  executable) and does not reuse pos._last_reprice_* — that cache may
+  hold executable values from a TP check on the same tick.
 
 Usage:
     from backtester.core.engine import run_grid_full
@@ -52,7 +52,7 @@ _log = logging.getLogger(__name__)
 
 from backtester.core.config import cfg as _cfg
 from backtester.core.pricing import fee_btc_per_contract as _fee_btc
-from backtester.core.strategy_base import Trade, _reprice_legs
+from backtester.core.strategy_base import Trade, price_legs
 
 
 def _freeze_indicator_params(params):
@@ -224,12 +224,15 @@ def _overlay_mark_pnl(strategy, state):
 
 def _open_unrealized_pnl(strategy, state, pos_cache):
     # type: (Any, Any, Dict[int, float]) -> float
-    """Mark all open positions to market.
+    """Mark all open positions for NAV / intraday max-DD (always mark mode).
 
-    Reads pos._last_reprice_usd if the strategy already repriced this tick
-    (set by _reprice_legs in strategy_base), avoiding a redundant second call.
-    Falls back to calling _reprice_legs directly when the cache is stale/absent.
-    Uses carry-forward when a leg cannot be repriced on this tick.
+    Uses ``price_legs(..., mode="mark")`` so reported NAV and ``max_dd_pct``
+    reflect exchange fair value, not thin-book bid/ask.  Strategy exit
+    conditions keep their own ``price_mode`` (mark SL, executable TP, …).
+
+    Does **not** reuse ``pos._last_reprice_*``: that cache may hold
+    executable values from a same-tick TP check and would poison Max DD.
+    Carry-forward when a leg quote row is missing from the snapshot.
     """
     positions = _iter_open_positions(strategy)
     if not positions:
@@ -244,18 +247,9 @@ def _open_unrealized_pnl(strategy, state, pos_cache):
     total = 0.0
     for pos in positions:
         pid = id(pos)
-        # Use reprice result cached by _reprice_legs this tick if available.
-        current_usd = pos._last_reprice_usd
+        # Always reprice mark for NAV — ignore any exit-check cache.
+        current_usd = price_legs(state, pos, mode="mark")
         per_leg_vals = pos._last_reprice_legs
-        if current_usd is None:
-            current_usd = _reprice_legs(state, pos)
-            per_leg_vals = pos._last_reprice_legs
-        else:
-            # Consume the cached value — reset so a stale value isn't reused
-            # on a future tick where _reprice_legs was not called (e.g. expiry
-            # check fired and bypassed the SL/TP path).
-            pos._last_reprice_usd = None
-            pos._last_reprice_legs = None
         if current_usd is None:
             pnl = pos_cache.get(pid)
             if pnl is None:
@@ -265,7 +259,7 @@ def _open_unrealized_pnl(strategy, state, pos_cache):
             # Leg-aware path: when ALL legs carry side + entry price, compute
             # per-leg PnL directly. This correctly handles mixed-side positions
             # (e.g. calendar spreads) where entry_price_usd is a net value that
-            # can't be combined with the gross _reprice_legs total.
+            # can't be combined with the gross price_legs total.
             _can_leg_aware = (
                 per_leg_vals is not None
                 and len(per_leg_vals) == len(pos.legs)

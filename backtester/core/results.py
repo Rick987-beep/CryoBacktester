@@ -74,10 +74,10 @@ def _all_combo_stats(df, keys, capital=10000, nav_daily_df=None, date_from=None,
     all_dates = pd.date_range(_d_from, _d_to, freq="D").strftime("%Y-%m-%d")
 
     # Sharpe + drawdown block.
-    # Use NAV-based daily returns (includes mark-to-market of open positions)
-    # when nav_daily_df is available — this makes Sharpe consistent with
-    # equity_metrics().  Fall back to entry-date bucketed realized PnL only
-    # when no NAV data exists.
+    # Use NAV-based daily returns (open positions marked with price_legs
+    # mode="mark" in the engine) when nav_daily_df is available — this makes
+    # Sharpe / max_dd_pct consistent with equity_metrics().  Fall back to
+    # entry-date bucketed realized PnL only when no NAV data exists.
     if nav_daily_df is not None and not nav_daily_df.empty:
         nav = nav_daily_df.copy()
         nav["date"] = nav["date"].astype(str)
