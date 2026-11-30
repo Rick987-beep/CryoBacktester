@@ -83,3 +83,7 @@ Step-1 open axes (`V21_STEP1_DISCOVERY_GRID`, **150** cells): `vrp_min` × `rv_w
 # Theta Engine v23 — schedule + stops foundation (open)
 
 `theta_engine_v23` forks **`v18`** (not v20/v22). Decluttered NYC schedule: `wd_mon`…`wd_sun` allow flags × `entry_hour_nyc` × unpacked SL/prox/equity. Always-hedged wing lock (0.07 / minW 1000). No RichForce / VRP / signal / cadence / weekend_cover / max_concurrent / hold / TP. Artefact grid: `V23_STEP1_DISCOVERY_GRID` (20736 cells). Goalpost to beat: `016e0c14c50c` (v20 run 823). Skip-day filters = Step 2.
+
+# Theta Engine v24 — Starnberg play (open)
+
+`theta_engine_v24` forks **`v18` / Starnberg** (not v23). Keeps RichForce OR (`vrp_min` × `force_after_days`) and opens v23-style `entry_hour_nyc` + `wd_mon`…`wd_sun` plus unpacked SL/prox/equity. Starnberg-shaped defaults: wing `0.07` / minW `2500` / prox `2@16` / equity `8` / δ `0.25` / vrp `4` / force `2` / Mon–Fri @ **11 NYC** (`V24_STARNBERG_DEFAULTS`). Marketing lock stays on **v18** / `a1d621a81904` (UTC 16) — v24 is not bit-identical (DST). Artefact: `V24_STEP1_DISCOVERY_GRID` (108 cells with Mon–Fri fixed). Do not reopen v22 signal filters here.

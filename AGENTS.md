@@ -446,6 +446,13 @@ signal / cadence / weekend_cover / max_concurrent / hold / TP. Artefact:
 `V23_STEP1_DISCOVERY_GRID` (20736 cells). Goalpost `016e0c14c50c`
 (v20/823). Skip-day filters = Step 2.
 
+**`theta_engine_v24` Starnberg play (open):** fork of **v18** (not v23).
+RichForce OR kept (`vrp_min` × `force_after_days`) with NYC
+`entry_hour_nyc` + weekday flags + unpacked Full2Eq8-style exits.
+Defaults in `V24_STARNBERG_DEFAULTS` (wing 0.07 / minW 2500 / prox 2@16 /
+eq 8 / vrp 4 / force 2 / Mon–Fri @ 11 NYC). Marketing Starnberg stays on
+**v18** / `a1d621a81904`. Artefact: `V24_STEP1_DISCOVERY_GRID` (108 cells).
+
 **`theta_engine_v20` long-window revisit (run 823):** 648 cells, 100%
 profitable, half-split Spearman ~0.85. Drivers: **delta** then
 **force_after_days** (2 best, 5 worst, 0=rich-only middle). Stops/wings
