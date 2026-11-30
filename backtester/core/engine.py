@@ -1261,7 +1261,11 @@ def _run_grid_full_combos(
             for trade in strategy.on_market_state(state):
                 _append_fills(i, trade)
                 if getattr(trade, 'side', 'close') == 'close':
-                    _append(i, trade)
+                    # Hedge overlays (e.g. BTC-PERPETUAL rehedges) set
+                    # metadata["skip_trade_log"]=True so fills still land in
+                    # the blotter without polluting trade_log / win-rate.
+                    if not trade.metadata.get("skip_trade_log"):
+                        _append(i, trade)
                     realized_pnl[i] += float(trade.pnl)
 
             open_pnl = _open_unrealized_pnl(strategy, state, pos_pnl_cache[i])
@@ -1319,7 +1323,8 @@ def _run_grid_full_combos(
             for trade in strategy.on_end(last_state):
                 _append_fills(i, trade)
                 if getattr(trade, 'side', 'close') == 'close':
-                    _append(i, trade)
+                    if not trade.metadata.get("skip_trade_log"):
+                        _append(i, trade)
                     realized_pnl[i] += float(trade.pnl)
 
     # Flush trailing day rows for each combo
