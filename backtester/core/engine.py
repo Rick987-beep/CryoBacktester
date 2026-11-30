@@ -1326,6 +1326,19 @@ def _run_grid_full_combos(
                     if not trade.metadata.get("skip_trade_log"):
                         _append(i, trade)
                     realized_pnl[i] += float(trade.pnl)
+            # Refresh open/overlay after end-of-data flattens so final_nav and
+            # the last daily bar do not keep a phantom pre-close mark.
+            open_pnl = _open_unrealized_pnl(strategy, last_state, pos_pnl_cache[i])
+            overlay = _overlay_mark_pnl(strategy, last_state)
+            last_open_pnl[i] = open_pnl + overlay
+            nav = account_size + realized_pnl[i] + last_open_pnl[i]
+            if current_day[i] is not None:
+                if nav < day_low[i]:
+                    day_low[i] = nav
+                if nav > day_high[i]:
+                    day_high[i] = nav
+                day_close[i] = nav
+                day_realized_close[i] = realized_pnl[i]
 
     # Flush trailing day rows for each combo
     for i in range(n_combos):
