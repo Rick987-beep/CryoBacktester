@@ -156,7 +156,12 @@ def fee_btc_per_contract(price_btc: float) -> float:
 
 
 def deribit_perp_fee(notional_usd):
-    """Deribit BTC-PERPETUAL taker fee: 0.05% of |notional| per trade."""
+    """Deribit BTC-PERPETUAL taker fee: ``perp_taker_rate`` × |notional|.
+
+    Rate comes from active ``config.toml`` ``[fees]`` (VIP1 = 0.035% /
+    3.5 bps when ``model = "deribit_vip1"``). Charged on every taker clip
+    (open and close).
+    """
     return _cfg.fees.perp_taker_rate * abs(notional_usd)
 
 

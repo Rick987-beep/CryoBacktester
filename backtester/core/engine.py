@@ -1133,6 +1133,9 @@ def _run_grid_full_combos(
             side            — "buy" | "sell"
             fee_btc_open    — override per-contract fee at open (e.g. 0 for free rolls)
             fee_btc_close   — override per-contract fee at close (e.g. 0 for expiry)
+            balance_cash_usd — if set, apply this to running_balance instead of
+                              amount_usd − fee_usd (settled-cash overlays such as
+                              BTC-PERPETUAL DDH: open = −fee, close = realized − fee)
             strike, is_call, expiry  — for contract name construction
         """
         legs = trade.metadata.get("legs")
@@ -1186,7 +1189,12 @@ def _run_grid_full_combos(
             spot_f = float(spot)
             amount_usd = amount_btc * spot_f
             fee_usd = fee_btc * spot_f
-            running_balance[i] += amount_usd - fee_usd
+            # Settled-cash override (e.g. DDH perp): do not push full notional
+            # through balance_usd; blotter still records amount_usd / fee_usd.
+            if "balance_cash_usd" in leg and leg.get("balance_cash_usd") is not None:
+                running_balance[i] += float(leg["balance_cash_usd"])
+            else:
+                running_balance[i] += amount_usd - fee_usd
             _f_combo_idx.append(i)
             _f_trade_idx.append(tidx)
             _f_open_idx.append(open_tidx)

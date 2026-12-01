@@ -18,6 +18,7 @@
 9. [Expiry utilities](#9-expiry-utilities)
 10. [Option selection utilities](#10-option-selection-utilities)
 11. [Fees](#11-fees)
+11a. [Dynamic delta hedge (DDH)](#11a-dynamic-delta-hedge-ddh)
 12. [Indicators](#12-indicators)
 13. [PARAM_GRID conventions](#13-param_grid-conventions)
 14. [Registering the strategy](#14-registering-the-strategy)
@@ -633,16 +634,50 @@ Use `0.0001 BTC` as the minimum-tick fallback only on close (you can never get o
 
 ## 11. Fees
 
+Rates come from active `backtester/core/config.toml` `[fees]` (VIP1 by default:
+options 2.5 bps index / 10.42% premium cap; perp taker **3.5 bps**). Never hard-code
+fee percentages in a strategy.
+
 ```python
-from backtester.core.pricing import deribit_fee_per_leg
+from backtester.core.pricing import deribit_fee_per_leg, deribit_perp_fee
 
 fee_usd = deribit_fee_per_leg(spot, leg_premium_usd)
-# Deribit model: min(0.03% × spot, 12.5% × leg_premium_usd)
-# Returns USD fee for ONE contract at the given premium.
+# Option: min(index_rate × spot, price_cap_frac × leg_premium_usd) per contract.
 # Scale by quantity yourself: fee_total = fee_per_leg * qty
+
+perp_fee = deribit_perp_fee(notional_usd)  # perp_taker_rate × |notional|
+# Charged on every taker clip (open and close).
 ```
 
-At expiry there is no closing fee (`fee = 0.0`) — options settle automatically.
+At expiry there is no option closing fee (`fee = 0.0`) — options settle automatically.
+
+---
+
+## 11a. Dynamic delta hedge (DDH)
+
+Reusable product module: `backtester.core.delta_hedge` (SignalPlus-style bands).
+
+```python
+from backtester.core.delta_hedge import DDHBands, DynamicDeltaHedge
+
+book = DynamicDeltaHedge()
+book.configure(
+    enabled=True,
+    half_spread_usd=0.5,
+    bands=DDHBands(lower_limit=-0.10, upper_limit=0.10, target=0.0),
+    next_pos_id=self._next_pos_id,
+)
+# option_delta_btc = portfolio_cash_greeks(...).delta_cash / spot
+trades = book.maybe_rehedge(
+    option_delta_btc=option_delta_btc, mid=state.spot, dt=state.dt,
+)
+```
+
+- Fires when `net_δ = option_δ + perp_qty` is at/outside the red band; one clip
+  moves net to `target` (usually 0).
+- Emits blueprint-legal `Trade` / legs (`leg.side` = vintage open direction,
+  `skip_trade_log`, VIP1 `fee_btc_*`, `balance_cash_usd` for settled cash).
+- Cooldown, TP, occupancy stay **strategy-owned** — see `hedged_theta_v1`.
 
 ---
 
