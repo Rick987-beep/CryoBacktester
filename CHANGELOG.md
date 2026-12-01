@@ -4,6 +4,44 @@ All notable changes to CryoBacktester are documented here.
 
 ---
 
+## Checkpoint — 2026-12-01: hedged_theta + reusable SignalPlus DDH
+
+New greenfield family **`hedged_theta`** / strategy **`hedged_theta_v1`**: longer-DTE
+short single or strangle, occupancy 1, dual TP/SL on **package cycle** PnL
+(options + BTC-PERPETUAL hedge), fixed `qty` contracts (not equity-scaled).
+
+**Product — Dynamic Delta Hedge (reusable):**
+- `backtester/core/delta_hedge.py` — SignalPlus-style red-band trigger on
+  `net_δ_btc`, hedge to target (default 0), VIP1 taker via `deribit_perp_fee`
+  on **open and close**, adverse `half_spread_usd`, blueprint vintage
+  `leg.side`, `skip_trade_log` rehedges.
+- Engine `balance_cash_usd`: perp fills no longer push full notional through
+  `balance_usd` (open = −fee; close = realized − fee).
+- `trade_log` persists optional cycle split columns from Trade.metadata:
+  `comment`, `cycle_pnl`, `option_pnl`, `perp_package_pnl`, `perp_fees_total`,
+  `net_credit_usd`, `perp_trades` (NaN/−1 when unset).
+- Docs: `docs/strategy_howto.md` §11a; `deribit_perp_fee` docstring fixed to
+  config VIP1 3.5 bps (was stale “0.05%”).
+- `on_end` refreshes open/overlay after flatten so final `open_pnl` is not a
+  phantom; `skip_trade_log` honored on close trades.
+
+**Workspace — `hedged_theta_v1` (Nov 30 → Dec 1):**
+- Registered family + strategy; initial continuous hedge, then blotter fixes
+  (open-direction `leg.side`, ~$1 full spread, package TP baseline / bank into
+  close / `clear_accounting`).
+- Rewired onto product DDH bands + strategy-local `hedge_cooldown_minutes`.
+- `qty` = fixed contracts; `stop_loss_usd` / `stop_loss_pct` on mark package
+  cycle PnL; TP still executable + DDH.
+
+```bash
+python -m pytest tests/test_delta_hedge.py tests/test_trade_log_cycle_cols.py -q
+python -m pytest workspace/tests/test_hedged_theta_v1.py -q
+```
+
+Parent commits: `1a7c7be` … `0ae1e95`. Workspace: `4c206e7` … `eb12834`.
+
+---
+
 ## Checkpoint — 2026-11-26: mark-NAV for reported Max DD
 
 Open-position MTM that feeds `nav_high` / `nav_low` / `nav_close` (and thus
