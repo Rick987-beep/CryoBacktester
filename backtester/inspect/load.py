@@ -38,6 +38,14 @@ TRADE_SCHEMA = [
     "exit_hour",
     "entry_date",
     "status",
+    # Optional package/cycle fields (from Trade.metadata; NaN/-1 when unset)
+    "comment",
+    "cycle_pnl",
+    "option_pnl",
+    "perp_package_pnl",
+    "perp_fees_total",
+    "net_credit_usd",
+    "perp_trades",
 ]
 
 FILL_SCHEMA = [

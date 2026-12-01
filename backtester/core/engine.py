@@ -1050,6 +1050,16 @@ def _run_grid_full_combos(
     _exit_hour = []
     _entry_date = []
     _status = []
+    # Optional Trade.metadata → trade_log columns (NaN/"" when unset).
+    # Hedged / package strategies stamp cycle splits here so inspect/trades
+    # can separate option vs overlay PnL without reconstructing from fills.
+    _comment = []
+    _cycle_pnl = []
+    _option_pnl = []
+    _perp_package_pnl = []
+    _perp_fees_total = []
+    _net_credit_usd = []
+    _perp_trades = []
 
     # Fill-level lists — one row per leg per event (open/close)
     _f_combo_idx = []
@@ -1110,6 +1120,33 @@ def _run_grid_full_combos(
         _exit_hour.append(trade.exit_hour)
         _entry_date.append(trade.entry_date)
         _status.append(getattr(trade, 'status', 0))
+        md = trade.metadata or {}
+        _comment.append(str(md.get("comment", "") or ""))
+
+        def _md_float(key):
+            v = md.get(key)
+            if v is None:
+                return float("nan")
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return float("nan")
+
+        def _md_int(key):
+            v = md.get(key)
+            if v is None:
+                return -1
+            try:
+                return int(v)
+            except (TypeError, ValueError):
+                return -1
+
+        _cycle_pnl.append(_md_float("cycle_pnl"))
+        _option_pnl.append(_md_float("option_pnl"))
+        _perp_package_pnl.append(_md_float("perp_package_pnl"))
+        _perp_fees_total.append(_md_float("perp_fees_total"))
+        _net_credit_usd.append(_md_float("net_credit_usd"))
+        _perp_trades.append(_md_int("perp_trades"))
 
     def _append_fills(i, trade):
         """Expand a Trade into per-leg fill rows (BTC-native).
@@ -1385,6 +1422,13 @@ def _run_grid_full_combos(
         "exit_hour":       pd.array(_exit_hour, dtype="int16"),
         "entry_date":      _entry_date,
         "status":          pd.array(_status, dtype="uint16"),
+        "comment":         pd.array(_comment, dtype="object"),
+        "cycle_pnl":       pd.array(_cycle_pnl, dtype="float32"),
+        "option_pnl":      pd.array(_option_pnl, dtype="float32"),
+        "perp_package_pnl": pd.array(_perp_package_pnl, dtype="float32"),
+        "perp_fees_total": pd.array(_perp_fees_total, dtype="float32"),
+        "net_credit_usd":  pd.array(_net_credit_usd, dtype="float32"),
+        "perp_trades":     pd.array(_perp_trades, dtype="int32"),
     })
 
     nav_daily_df = pd.DataFrame({
